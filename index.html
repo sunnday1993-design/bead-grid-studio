@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fffaf6" />
+    <title>豆格工坊 · 图片转拼豆图纸</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="豆格工坊首页">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>豆格工坊</span>
+        </a>
+        <span class="local-note"><span aria-hidden="true">✦</span> 图片仅在本地处理</span>
+      </header>
+
+      <main>
+        <section class="hero">
+          <span class="eyebrow">PIXEL BEAD STUDIO</span>
+          <h1>把喜欢的画面，<br /><em>变成一颗颗拼豆。</em></h1>
+          <p>上传一张图片，选择合适的网格尺寸，轻松生成专属拼豆图纸。</p>
+          <div class="hero-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </section>
+
+        <section class="workspace" aria-label="拼豆图纸生成工具">
+          <div class="panel controls-panel">
+            <div class="mode-switcher" role="tablist" aria-label="工具模式">
+              <button id="photoModeButton" class="active" type="button" role="tab" aria-selected="true">普通图片生成图纸</button>
+              <button id="resizeModeButton" type="button" role="tab" aria-selected="false">调整已有图纸尺寸 Beta</button>
+            </div>
+
+            <div id="photoModeControls">
+            <div class="step-heading">
+              <span class="step-number">01</span>
+              <div><h2>选择图片</h2><p>支持 JPG、PNG、WEBP，最大 10MB</p></div>
+            </div>
+
+            <input id="fileInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" />
+            <button id="uploadBox" class="upload-box" type="button">
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" /></svg>
+              </span>
+              <span><strong>点击上传图片</strong><small>或将图片拖到这里</small></span>
+            </button>
+
+            <div id="fileCard" class="file-card" hidden>
+              <img id="fileThumb" alt="已选择图片缩略图" />
+              <span class="file-copy">
+                <strong id="fileName"></strong>
+                <small id="fileMeta"></small>
+                <button id="adjustCropButton" class="crop-adjust-button" type="button">调整主体范围</button>
+              </span>
+              <button id="replaceButton" type="button">更换</button>
+            </div>
+            <p id="errorMessage" class="error-message" role="alert" hidden></p>
+
+            <div class="divider"></div>
+            <div class="step-heading compact">
+              <span class="step-number coral">02</span>
+              <div><h2>选择网格尺寸</h2><p>格子越多，画面细节越丰富</p></div>
+            </div>
+
+            <fieldset class="size-picker">
+              <legend class="visually-hidden">网格尺寸</legend>
+              <label><input type="radio" name="gridSize" value="24" /><span><strong>24格</strong><small>迷你</small></span></label>
+              <label><input type="radio" name="gridSize" value="32" /><span><strong>32格</strong><small>简单</small></span></label>
+              <label><input type="radio" name="gridSize" value="40" checked /><span><strong>40格</strong><small>推荐</small></span></label>
+              <label><input type="radio" name="gridSize" value="48" /><span><strong>48格</strong><small>高清</small></span></label>
+            </fieldset>
+            <p class="size-note">尺寸代表图片长边的格子数量，系统会根据原图比例自动计算另一边。<br />人物、宠物或细节较多的图片，建议选择 40 格以上；24 格更适合轮廓简单、主体单一的图片。</p>
+
+            <button id="downloadButton" class="primary-button" type="button" disabled>
+              <span aria-hidden="true">↓</span> 下载高清图纸
+            </button>
+            </div>
+
+            <div id="resizeModeControls" hidden>
+              <div class="step-heading">
+                <span class="step-number">01</span>
+                <div><h2>选择已有图纸</h2><p>外部图纸会自动解析。放大效果较稳定，缩小会根据目标格数简化部分描边和装饰。</p></div>
+              </div>
+
+              <input id="resizeFileInput" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" />
+              <button id="resizeUploadBox" class="upload-box" type="button">
+                <span class="upload-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3" /></svg>
+                </span>
+                <span><strong>上传本工具导出的 PNG</strong><small>外部图纸会自动解析，生成后可校对（Beta）</small></span>
+              </button>
+              <button id="useCurrentPatternButton" class="native-use-button" type="button" hidden>使用刚生成的图纸矩阵</button>
+
+              <div id="resizeFileCard" class="file-card" hidden>
+                <img id="resizeFileThumb" alt="已有图纸缩略图" />
+                <span class="file-copy">
+                  <strong id="resizeFileName"></strong>
+                  <small id="resizeFileMeta"></small>
+                  <button id="selectPatternAreaButton" class="crop-adjust-button" type="button">选择图纸区域</button>
+                  <button id="reviewImportedPatternButton" class="crop-adjust-button" type="button" hidden>校对原始图纸</button>
+                </span>
+                <button id="resizeReplaceButton" type="button">更换</button>
+              </div>
+              <p id="resizeErrorMessage" class="error-message" role="alert" hidden></p>
+
+              <div class="divider"></div>
+              <div class="step-heading compact">
+                <span class="step-number coral">02</span>
+                <div><h2>设置网格尺寸</h2><p>请按图纸实际格数填写</p></div>
+              </div>
+
+              <div class="grid-dimension-group">
+                <fieldset>
+                  <legend>原始格数</legend>
+                  <label>宽<input id="sourceGridWidth" type="number" min="1" max="200" inputmode="numeric" placeholder="如 25" /></label>
+                  <span>×</span>
+                  <label>高<input id="sourceGridHeight" type="number" min="1" max="200" inputmode="numeric" placeholder="如 40" /></label>
+                </fieldset>
+                <fieldset>
+                  <legend>目标格数</legend>
+                  <label>宽<input id="targetGridWidth" type="number" min="1" max="200" inputmode="numeric" placeholder="如 30" /></label>
+                  <span>×</span>
+                  <label>高<input id="targetGridHeight" type="number" min="1" max="200" inputmode="numeric" placeholder="如 48" /></label>
+                </fieldset>
+              </div>
+              <label class="ratio-lock"><input id="lockAspectRatio" type="checkbox" checked /><span>保持原图比例</span></label>
+              <p id="ratioWarning" class="ratio-warning" hidden>关闭比例锁定可能导致图案变形。</p>
+              <label class="resize-strategy">缩小策略
+                <select id="resizeStrategy">
+                  <option value="outline" selected>轮廓优先</option>
+                  <option value="nearest">最近邻</option>
+                  <option value="color-block">色块优先</option>
+                </select>
+              </label>
+              <ul class="strategy-help">
+                <li><strong>轮廓优先：</strong>优先保留外轮廓，部分填色可能简化</li>
+                <li><strong>色块优先：</strong>优先保留主要配色，细线可能减少</li>
+                <li><strong>最近邻：</strong>保持原格映射，局部结构可能不连续</li>
+              </ul>
+              <p id="resizeRecommendation" class="recommendation-note" hidden></p>
+              <p id="resizeShrinkWarning" class="shrink-warning" hidden>缩小会减少可用格子，描边、五官和配饰可能被简化。目标尺寸越接近原尺寸，效果越好。</p>
+              <p id="resizeScaleWarning" class="ratio-warning" hidden>当前缩小幅度较大，建议提高目标尺寸，或在生成后返回校对。</p>
+              <p class="size-note">放大固定使用最近邻；缩小一定会损失部分细节，可按需要选择轮廓、位置或主要色块。</p>
+
+              <button id="resizeGenerateButton" class="primary-button" type="button">生成调整后图纸</button>
+              <button id="resizeDownloadButton" class="secondary-download-button" type="button" disabled><span aria-hidden="true">↓</span> 下载高清图纸</button>
+            </div>
+          </div>
+
+          <div class="panel preview-panel">
+            <div class="preview-heading">
+              <div><span class="step-number mint">03</span><div><h2>预览图纸</h2><p id="previewHint">生成后可在这里查看效果</p></div></div>
+              <span class="preview-actions">
+                <span id="manualReviewStatus" class="manual-review-status" hidden>已人工校对</span>
+                <button id="reviewResultButton" class="preview-review-button" type="button" hidden>校对调整结果</button>
+                <span id="gridBadge" class="grid-badge" hidden></span>
+              </span>
+            </div>
+
+            <div id="previewStage" class="preview-stage empty">
+              <div id="emptyState" class="empty-state">
+                <span class="empty-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <strong>你的拼豆图纸会出现在这里</strong>
+                <p>先选择一张喜欢的图片吧</p>
+              </div>
+              <div id="loadingState" class="loading-state" hidden><span></span><p id="loadingText">正在排列每一颗拼豆…</p></div>
+              <div id="previewError" class="preview-error" role="alert" hidden><strong>生成失败</strong><p></p></div>
+              <canvas id="beadCanvas" aria-label="生成的拼豆网格图"></canvas>
+            </div>
+            <p class="preview-tip"><span aria-hidden="true">♡</span> 小提示：轮廓清晰、主体突出的图片效果更好</p>
+          </div>
+        </section>
+
+        <section class="how-it-works">
+          <p class="section-kicker">HOW IT WORKS</p>
+          <h2>三步，开始你的拼豆创作</h2>
+          <div class="steps-row">
+            <article><span>1</span><div><strong>上传图片</strong><p>选择一张主体清晰的照片</p></div></article>
+            <i aria-hidden="true">→</i>
+            <article><span>2</span><div><strong>调整网格</strong><p>按照想要的大小选择尺寸</p></div></article>
+            <i aria-hidden="true">→</i>
+            <article><span>3</span><div><strong>生成图纸</strong><p>预览你的专属拼豆作品</p></div></article>
+          </div>
+        </section>
+      </main>
+
+      <div id="cropModal" class="crop-modal" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle" hidden>
+        <div class="crop-backdrop" data-close-crop></div>
+        <section class="crop-dialog">
+          <div class="crop-dialog-heading">
+            <div><span class="step-number coral">✦</span><div><h2 id="cropModalTitle">调整主体范围</h2><p id="cropModalDescription">拖动图片并缩放，让重要轮廓完整出现在框内</p></div></div>
+            <button id="closeCropButton" class="crop-close" type="button" aria-label="关闭裁切窗口">×</button>
+          </div>
+
+          <div class="crop-workspace">
+            <div id="cropFrame" class="crop-frame">
+              <img id="cropImage" alt="待调整的原始图片" draggable="false" />
+              <div class="crop-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+
+          <div class="crop-controls">
+            <label class="aspect-control">裁切比例
+              <select id="cropAspect">
+                <option value="current">当前范围</option>
+                <option value="0.8">人像 4:5</option>
+                <option value="0.75">竖版 3:4</option>
+                <option value="1">方形 1:1</option>
+                <option value="original">原图比例</option>
+              </select>
+            </label>
+            <div class="zoom-control">
+              <button id="zoomOutButton" type="button" aria-label="缩小图片">−</button>
+              <label><span>缩放</span><input id="cropZoom" type="range" min="1" max="6" step="0.01" value="1" /></label>
+              <button id="zoomInButton" type="button" aria-label="放大图片">＋</button>
+            </div>
+          </div>
+
+          <p class="crop-help">框内区域将用于生成图纸；再次打开时会保留本次调整。</p>
+          <div class="crop-actions">
+            <button id="cancelCropButton" class="secondary-button" type="button">取消</button>
+            <button id="applyCropButton" class="primary-button" type="button">应用并重新生成</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="importReviewModal" class="crop-modal" role="dialog" aria-modal="true" aria-labelledby="importReviewTitle" hidden>
+        <div class="crop-backdrop" data-close-import-review></div>
+        <section class="crop-dialog import-review-dialog">
+          <div class="crop-dialog-heading">
+            <div><span class="step-number coral">β</span><div><h2 id="importReviewTitle">图纸校对</h2><p id="importReviewDescription">修改矩阵中的颜色或空白格</p></div></div>
+            <button id="closeImportReviewButton" class="crop-close" type="button" aria-label="关闭图纸校对">×</button>
+          </div>
+          <div class="import-review-toolbar">
+            <div class="import-editor-tools" role="toolbar" aria-label="校对编辑工具">
+              <button class="import-tool-button selected" type="button" data-import-tool="brush"><span>✎</span>画笔</button>
+              <button class="import-tool-button" type="button" data-import-tool="rectangle"><span>▭</span>矩形</button>
+              <button class="import-tool-button" type="button" data-import-tool="bucket"><span>▣</span>油漆桶</button>
+              <button class="import-tool-button" type="button" data-import-tool="eraser"><span>⌫</span>橡皮擦</button>
+              <button class="import-tool-button" type="button" data-import-tool="eyedropper"><span>⊙</span>吸管</button>
+              <button class="import-tool-button" type="button" data-import-tool="pan"><span>✥</span>移动画布</button>
+            </div>
+            <div class="import-editor-options">
+              <label>画笔尺寸<select id="importBrushSize"><option value="1">1×1</option><option value="2">2×2</option><option value="3">3×3</option><option value="5">5×5</option></select></label>
+              <label>矩形方式<select id="importRectangleMode"><option value="fill">填充矩形</option><option value="border">仅边框</option></select></label>
+              <span class="editor-history-actions"><button id="undoImportButton" type="button" disabled>↶ 撤销</button><button id="redoImportButton" type="button" disabled>↷ 恢复</button></span>
+            </div>
+            <strong>选择颜色后，可点击或拖动格子进行修改</strong>
+            <div id="importPalette" class="import-palette" role="toolbar" aria-label="校对颜色"></div>
+            <div class="custom-import-color"><input id="customImportColor" type="color" value="#f4b899" aria-label="自定义校对颜色" /><button id="addCustomImportColorButton" type="button">添加指定颜色</button></div>
+          </div>
+          <div class="import-canvas-controls">
+            <button id="zoomOutImportButton" type="button" aria-label="缩小校对画布">−</button>
+            <button id="zoomInImportButton" type="button" aria-label="放大校对画布">＋</button>
+            <button id="fitImportButton" type="button">适应窗口</button>
+            <button id="actualSizeImportButton" type="button">100%</button>
+            <output id="importZoomLabel">100%</output>
+            <span>Ctrl+滚轮缩放 · 空格拖动画布</span>
+          </div>
+          <div id="importReviewStage" class="import-review-stage">
+            <div id="importCanvasShell" class="import-canvas-shell">
+              <canvas id="importReviewCanvas" aria-label="待校对的拼豆矩阵"></canvas>
+              <canvas id="importReviewOverlay" aria-hidden="true"></canvas>
+            </div>
+          </div>
+          <p id="importCellInfo" class="import-cell-info">移动到格子上查看行列和颜色</p>
+          <p id="importReviewSummary" class="crop-help"></p>
+          <div class="import-quick-actions">
+            <button id="clearImportSelectionButton" type="button" disabled>清空选中区域</button>
+            <button id="restoreImportInitialButton" type="button">恢复本次导入初始结果</button>
+            <button id="undoAllImportButton" type="button" disabled>全部撤销</button>
+          </div>
+          <div class="crop-actions">
+            <button id="cancelImportReviewButton" class="secondary-button" type="button">取消校对</button>
+            <button id="confirmImportReviewButton" class="primary-button" type="button">应用修改</button>
+          </div>
+          <div id="resetImportConfirm" class="import-reset-confirm" role="alertdialog" aria-modal="true" hidden>
+            <strong id="resetImportConfirmTitle">恢复打开时的结果？</strong>
+            <p id="resetImportConfirmDescription">当前未应用的校对修改会被清除，此操作仍可通过“撤销”恢复。</p>
+            <div><button id="cancelResetImportButton" type="button">取消</button><button id="confirmResetImportButton" type="button">确认恢复</button></div>
+          </div>
+        </section>
+      </div>
+
+      <div id="overwriteConfirmModal" class="crop-modal" role="alertdialog" aria-modal="true" aria-labelledby="overwriteConfirmTitle" hidden>
+        <div class="crop-backdrop" data-cancel-overwrite></div>
+        <section class="crop-dialog overwrite-confirm-dialog">
+          <h2 id="overwriteConfirmTitle">覆盖人工修改？</h2>
+          <p>重新生成会覆盖当前对调整结果的人工修改，是否继续？</p>
+          <div class="crop-actions">
+            <button id="cancelOverwriteButton" class="secondary-button" type="button">取消</button>
+            <button id="confirmOverwriteButton" class="primary-button" type="button">继续重新生成</button>
+          </div>
+        </section>
+      </div>
+
+      <footer><span>豆格工坊 · 让灵感一颗颗成真</span><span>Made with <b>♥</b> for bead lovers</span></footer>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
